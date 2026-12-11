@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f0f4">
+    <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meu Treino">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Meu Treino</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================
+   Sistema de Treino — estilos (mobile-first)
+   ========================================================== */
+
+:root {
+  --bg: #f4f0f4;
+  --card: #ffffff;
+  --ink: #241a26;
+  --muted: #85788a;
+  --line: #e6dce6;
+  --accent: #7a2e63;
+  --accent-2: #a2447f;
+  --accent-soft: #f1e2ec;
+  --deep: #2a1a2b;
+  --ok: #4f7f6a;
+  --ok-soft: #e3efe8;
+  --danger: #b3384f;
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --dock-h: 0px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font-family: inherit; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding-block: 16px calc(var(--dock-h) + 40px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+
+/* ---------- Botões ---------- */
+.btn {
+  min-height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform .1s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn.block { width: 100%; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--line); }
+.btn.soft { background: var(--accent-soft); color: var(--accent); }
+.link-btn {
+  background: none; border: 0; padding: 10px 4px;
+  color: var(--muted); font-size: 14px; font-weight: 600; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer;
+}
+
+/* ---------- Home ---------- */
+.home-head { padding: 12px 4px 20px; }
+.home-date { color: var(--muted); font-size: 15px; text-transform: capitalize; }
+.home-title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 46px;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+
+.day-list { display: grid; gap: 12px; }
+.day-card {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 18px 18px 20px;
+  transition: transform .1s ease;
+}
+.day-card:active { transform: scale(.985); }
+.day-card.is-current { border-color: var(--accent); background: linear-gradient(180deg, #fff, #fbf3f8); }
+.day-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.day-name { font-size: 13px; font-weight: 700; color: var(--muted); }
+.day-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+.day-focus { color: var(--muted); font-size: 15px; margin-top: 2px; }
+.muay {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.day-count {
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  min-width: 64px; text-align: right;
+}
+.day-count b { font-family: var(--font-display); font-size: 34px; font-weight: 600; line-height: 1; }
+.day-count b + span { color: var(--muted); font-size: 15px; }
+.day-count small { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.day-count .num { display: flex; align-items: baseline; gap: 1px; }
+
+.tag {
+  font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px;
+}
+.tag.cur { background: var(--accent); color: #fff; }
+.tag.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.live { background: #fbeed9; color: #94631a; }
+
+/* ---------- Barra superior ---------- */
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 12px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(244, 240, 244, .94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.back {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: grid; place-items: center;
+  background: var(--card); border: 1.5px solid var(--line);
+  font-size: 22px; line-height: 1;
+}
+.topbar-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.clock { text-align: right; }
+.clock small { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+.clock b {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* ---------- Visão geral do treino ---------- */
+.w-head h1 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 1.05;
+}
+.w-head .kicker { color: var(--muted); font-weight: 600; font-size: 14px; }
+.w-head p { margin: 4px 0 0; color: var(--muted); font-size: 17px; }
+
+.notice {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: #56204a;
+  font-size: 15px;
+}
+.notice b { display: block; margin-bottom: 2px; }
+
+.ex-list { list-style: none; margin: 20px 0 24px; padding: 0; display: grid; gap: 8px; }
+.ex-list li {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px;
+  background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 16px; padding: 12px 14px;
+}
+.ex-list .n { color: var(--accent); font-weight: 700; }
+.ex-list .t { font-weight: 600; }
+.ex-list .m { color: var(--muted); font-size: 14px; }
+
+/* ---------- Tela do exercício ---------- */
+.progress { margin: 4px 0 20px; }
+.progress-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.progress-row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.bar { height: 10px; border-radius: 999px; background: #e5d9e3; overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
+
+.ex-count { font-size: 14px; font-weight: 600; color: var(--muted); }
+.ex-name {
+  margin: 4px 0 12px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 1.08;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.chip {
+  background: var(--card); border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 600;
+}
+.chip.rir { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+.sets { display: grid; gap: 12px; }
+.set {
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 14px 14px 16px;
+}
+.set-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.set-title small { font-weight: 500; color: var(--muted); }
+.set-row { display: grid; grid-template-columns: 1fr 1fr 112px; gap: 10px; align-items: end; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.field input {
+  width: 100%;
+  height: 56px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fbf9fb;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.field input:focus { outline: none; border-color: var(--accent); background: #fff; }
+.field input.error { border-color: var(--danger); background: #fdf1f3; }
+.set-row .btn { min-height: 56px; padding: 0 8px; font-size: 15px; }
+
+.set.done {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--ok-soft); border-color: transparent;
+  padding: 12px 14px;
+}
+.set.done .check {
+  flex: none; width: 34px; height: 34px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--ok); color: #fff; font-weight: 700;
+}
+.set.done .txt { flex: 1; font-size: 16px; }
+.set.done .txt b { font-weight: 700; }
+.set.done .link-btn { color: var(--ok); }
+
+.finish-wrap { margin-top: 24px; display: grid; gap: 4px; justify-items: center; }
+
+/* ---------- Rodapé fixo ---------- */
+#dock {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 10;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(to top, var(--bg) 72%, rgba(244, 240, 244, 0));
+  display: grid;
+  gap: 10px;
+  pointer-events: none;
+}
+#dock > * { pointer-events: auto; }
+#dock[hidden] { display: none; }
+#restBar:empty { display: none; }
+#navBar:empty { display: none; }
+
+.rest {
+  background: var(--deep);
+  color: #fff;
+  border-radius: 22px;
+  padding: 14px 16px 14px;
+  box-shadow: 0 14px 30px -14px rgba(42, 26, 43, .7);
+}
+.rest.done { background: var(--ok); }
+.rest-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rest-label { font-size: 14px; font-weight: 600; opacity: .8; }
+.rest-time {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 500;
+}
+.rest-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .18); overflow: hidden; margin: 10px 0 12px; }
+.rest-track i { display: block; height: 100%; width: 0; background: #f0b8d8; border-radius: 999px; }
+.rest.done .rest-track i { background: #fff; width: 100% !important; }
+.rest-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.rest-actions .btn { min-height: 48px; font-size: 14px; background: rgba(255, 255, 255, .14); color: #fff; }
+.rest-actions .btn.main { background: #fff; color: var(--deep); }
+.rest.done .rest-actions .btn { background: #fff; color: var(--ok); }
+
+.nav { display: grid; grid-template-columns: auto 1fr 1.15fr; gap: 8px; }
+.nav .btn { padding: 0 12px; font-size: 14px; line-height: 1.15; text-align: center; }
+.nav .btn { box-shadow: 0 8px 20px -12px rgba(36, 26, 38, .5); }
+
+/* ---------- Resumo ---------- */
+.done-head { text-align: center; padding: 28px 0 20px; }
+.done-head h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 38px;
+  line-height: 1.1;
+}
+.done-head p { margin: 8px 0 0; color: var(--muted); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.stat { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.stat small { display: block; color: var(--muted); font-size: 13px; font-weight: 600; }
+.stat b { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.2; }
+.stat.wide { grid-column: 1 / -1; }
+.actions { display: grid; gap: 10px; }
+
+/* ---------- Confirmação ---------- */
+.modal {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(36, 26, 38, .5);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.modal-card {
+  width: 100%; max-width: 480px;
+  background: var(--card); border-radius: 24px; padding: 22px 20px 20px;
+}
+.modal-card p { margin: 0 0 18px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Lista de exercícios ---------- */
+.ex-items { list-style: none; margin: 4px 0 24px; padding: 0; display: grid; gap: 10px; }
+.ex-item {
+  width: 100%; min-height: 76px;
+  display: flex; align-items: center; gap: 14px;
+  text-align: left;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  font-size: 16px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ex-item:active { transform: scale(.985); }
+.ex-ico {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid var(--line); color: var(--muted); font-weight: 700;
+}
+.ex-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ex-t { font-weight: 700; }
+.ex-m { font-size: 14px; color: var(--muted); }
+.ex-item.done { background: var(--ok-soft); border-color: transparent; }
+.ex-item.done .ex-ico { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ex-item.done .ex-m { color: var(--ok); font-weight: 600; }
+.ex-item.progress { border-color: var(--accent); background: #fbf3f8; }
+.ex-item.progress .ex-ico { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ex-item.progress .ex-m { color: var(--accent); font-weight: 600; }
+
+/* ---------- Observação do exercício ---------- */
+.ex-note {
+  margin: -6px 0 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1.5px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-line;
+}
+.set-title small { font-weight: 500; color: var(--muted); }
+
+/* ---------- Etapa 2: RIR real, aquecimento, comparação ---------- */
+.rir-row { margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rir-row > span { font-size: 13px; font-weight: 600; color: var(--muted); }
+.rir-row small { font-weight: 500; }
+.rir-btns { display: flex; gap: 6px; }
+.rir-btn {
+  width: 46px; height: 44px; border-radius: 12px;
+  border: 1.5px solid var(--line); background: #fbf9fb;
+  font-size: 16px; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.rir-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.set-prev { margin: -4px 0 10px; font-size: 13px; color: var(--muted); }
+.set.done .sub { margin-top: 2px; font-size: 13px; color: var(--ok); font-weight: 500; }
+
+.prev { margin: 0 0 18px; padding: 14px 16px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); }
+.prev-h { font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.sug { font-size: 15px; line-height: 1.4; padding-left: 12px; border-left: 4px solid var(--line); }
+.sug.up { border-color: var(--ok); }
+.sug.hold { border-color: var(--accent-2); }
+.sug.norir { border-color: #c9962f; }
+
+.warm { margin: 0 0 18px; padding: 14px; border-radius: 18px; background: var(--card); border: 1.5px dashed var(--line); display: grid; gap: 10px; }
+.warm-h { font-weight: 700; font-size: 15px; }
+.warm-h small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.warm-row { display: grid; grid-template-columns: 44px 1fr 1fr 52px 48px; gap: 6px; align-items: center; }
+.warm-n { font-size: 13px; font-weight: 700; color: var(--muted); }
+.warm-row input {
+  width: 100%; height: 48px; border: 1.5px solid var(--line); border-radius: 12px;
+  background: #fbf9fb; text-align: center; font-size: 17px; font-weight: 700; color: var(--ink);
+}
+.warm-row input:focus { outline: none; border-color: var(--accent); background: #fff; }
+.warm-row input.error { border-color: var(--danger); background: #fdf1f3; }
+.warm-row .btn { min-height: 48px; padding: 0; font-size: 18px; }
+.warm-done { display: flex; align-items: center; justify-content: space-between; font-size: 15px; padding: 6px 4px; }
+
+.hist { margin: 18px 0 0; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 4px 14px; }
+.hist summary { cursor: pointer; padding: 12px 0; font-weight: 700; font-size: 15px; }
+.hist-row { padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink); }
+.hist-row b { display: inline-block; min-width: 46px; color: var(--muted); }
+
+/* Faixa sob a barra de status do celular, na cor da página */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+
+/* ---------- Exercício pulado ---------- */
+.skip-wrap { text-align: center; margin: 4px 0 8px; }
+.skip-box { display: grid; gap: 8px; padding: 16px; margin: 8px 0 16px; border: 1.5px dashed var(--line); border-radius: 16px; background: var(--card); text-align: center; }
+.skip-box span { color: var(--muted); font-size: 14px; }
+.ex-item.skipped { background: transparent; border-style: dashed; }
+.ex-item.skipped .ex-ico { background: var(--line); border-color: var(--line); color: var(--muted); }
+.ex-item.skipped .ex-t { color: var(--muted); text-decoration: line-through; }
+.ex-item.skipped .ex-m { color: var(--muted); }
+
+</style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <!-- Rodapé fixo: cronômetro de descanso + navegação entre exercícios -->
+  <div id="dock" hidden>
+    <div id="restBar"></div>
+    <div id="navBar"></div>
+  </div>
+
+  <script>
+/* ==========================================================
+   FICHA DE TREINO — só dados, nenhuma lógica de interface.
+   Para alterar exercícios, séries, reps ou descanso, edite aqui.
+
+   Campos de cada exercício:
+   - id          identificador estável (histórico e migração dependem dele)
+   - name        nome exibido
+   - sets        número de séries efetivas
+   - repsPerSet  (opcional) meta de reps de cada série, em ordem — pirâmide
+   - reps        faixa de reps em texto; usada quando não há repsPerSet
+   - perSide     true = repetições por lado/perna
+   - sideRest    (opcional) descanso entre os lados, em segundos — ativa o
+                 fluxo "1º lado → 2º lado" (só exercícios unilaterais)
+   - assisted    true = o campo de carga vira "Assistência (kg)" (graviton)
+   - rir         RIR de referência (texto)
+   - rest        { min, max } em segundos (o cronômetro usa o máximo)
+   - note        (opcional) orientação de execução, exibida no exercício
+   - allowWarmup (opcional) true = libera séries de aquecimento, que não contam
+                 nas séries efetivas (compostos pesados, descanso de até 3 min)
+   ========================================================== */
+
+const WEEK_ORDER = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
+
+const GLUTE_ACTIVATION = 'Ativação opcional de glúteos (3–5 min): caminhada lateral com miniband, 1×10–12 passos por lado; ponte de glúteos, 1×15–20. Não deve causar fadiga relevante nem substituir o aquecimento específico dos exercícios principais.';
+
+const WORKOUTS = {
+  monday: {
+    dayLabel: 'SEGUNDA',
+    title: 'Lower A',
+    focus: 'Glúteos + posteriores de coxa',
+    warmup: GLUTE_ACTIVATION,
+    exercises: [
+      { id: 'hip-thrust-barra', name: 'Hip thrust com barra', sets: 4, repsPerSet: [12, 10, 8, 6], rir: '1–2', rest: { min: 120, max: 180 }, allowWarmup: true },
+      { id: 'terra-sumo', name: 'Terra sumô', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 120, max: 180 }, allowWarmup: true, note: 'Manter execução controlada.' },
+      { id: 'stiff-rdl-barra', name: 'Levantamento terra romeno (RDL)', sets: 3, repsPerSet: [10, 8, 8], rir: '1–2', rest: { min: 120, max: 180 }, allowWarmup: true, note: 'Não confundir RDL com stiff.' },
+      { id: 'flexora-sentada', name: 'Flexora sentada', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 90, max: 120 } },
+      { id: 'abducao-cabo-cruzada', name: 'Abdução de quadril no cabo, cruzando a perna para trás', sets: 3, repsPerSet: [15, 15, 12], perSide: true, rir: '1–2', rest: { min: 60, max: 90 }, sideRest: 45 },
+      { id: 'panturrilha-sentada', name: 'Panturrilha sentada', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 60, max: 90 } }
+    ]
+  },
+
+  tuesday: {
+    dayLabel: 'TERÇA',
+    title: 'Upper A',
+    focus: 'Costas + bíceps + força para a barra fixa',
+    muayThai: '20h15',
+    note: 'Prioridade: força de puxada e progresso gradual no graviton. Sem outras variações de barra nesta fase.',
+    exercises: [
+      { id: 'graviton-barra-assistida', name: 'Barra fixa assistida no graviton', sets: 3, reps: '6–10', assisted: true, rir: '1–2', rest: { min: 120, max: 120 }, note: 'Ajuste a assistência para ter amplitude adequada e execução controlada. Registre a assistência usada e as repetições. Meta: reduzir a assistência aos poucos, conforme a força aumentar.' },
+      { id: 'puxada-frente', name: 'Puxada alta na polia', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 120, max: 120 } },
+      { id: 'remada-unilateral-halter', name: 'Remada unilateral com halter', sets: 3, repsPerSet: [10, 8, 6], perSide: true, rir: '1–2', rest: { min: 120, max: 120 }, sideRest: 45, note: 'Tronco estável, sem compensações.' },
+      { id: 'remada-apoiada-maquina', name: 'Remada com apoio para o peito ou máquina', sets: 3, repsPerSet: [12, 10, 8], rir: '1–2', rest: { min: 90, max: 120 } },
+      { id: 'elevacao-lateral', name: 'Elevação lateral', sets: 3, repsPerSet: [15, 12, 12], rir: '1–2', rest: { min: 60, max: 90 }, note: 'Não force cargas que provoquem balanço do tronco ou perda de controle.' },
+      { id: 'rosca-barra', name: 'Rosca direta com barra', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 90, max: 120 } },
+      { id: 'rosca-martelo', name: 'Rosca martelo', sets: 2, repsPerSet: [12, 10], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'flexoes', name: 'Flexões', sets: 2, reps: '6–12', rir: '1–2', rest: { min: 90, max: 90 }, note: 'No chão ou com apoio elevado, conforme a capacidade atual. Corpo alinhado e amplitude controlada. Sem compensações só para atingir o número.' }
+    ]
+  },
+
+  wednesday: {
+    dayLabel: 'QUARTA',
+    title: 'Lower B',
+    focus: 'Quadríceps + glúteos + panturrilhas',
+    warmup: GLUTE_ACTIVATION,
+    exercises: [
+      { id: 'agachamento-barra', name: 'Agachamento com barra', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 120, max: 180 }, allowWarmup: true, note: 'Faça aquecimento progressivo antes das séries efetivas.' },
+      { id: 'hack-squat', name: 'Agachamento hack', sets: 3, repsPerSet: [12, 10, 8], rir: '1–2', rest: { min: 120, max: 120 } },
+      { id: 'leg-press-45', name: 'Leg press 45°', sets: 3, repsPerSet: [12, 10, 8], rir: '1–2', rest: { min: 120, max: 120 }, note: 'Amplitude confortável e controle da execução.' },
+      { id: 'extensora', name: 'Cadeira extensora', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'passada-andando', name: 'Passadas', sets: 2, repsPerSet: [12, 10], perSide: true, rir: '1–2', rest: { min: 90, max: 120 }, note: 'Equilíbrio, estabilidade e controle do movimento.' },
+      { id: 'abdutora', name: 'Cadeira abdutora', sets: 2, repsPerSet: [20, 15], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'panturrilha-sentada', name: 'Panturrilha sentada', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 60, max: 90 } }
+    ]
+  },
+
+  thursday: {
+    dayLabel: 'QUINTA',
+    title: 'Upper B',
+    focus: 'Peito + ombros + tríceps',
+    muayThai: '20h15',
+    note: 'Preserve a recuperação para o Muay Thai.',
+    exercises: [
+      { id: 'supino-halteres', name: 'Supino com halteres', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 120, max: 180 }, allowWarmup: true },
+      { id: 'desenvolvimento', name: 'Desenvolvimento de ombros', sets: 3, repsPerSet: [10, 8, 6], rir: '1–2', rest: { min: 120, max: 120 }, note: 'Manter a execução controlada.' },
+      { id: 'elevacao-lateral', name: 'Elevação lateral', sets: 3, repsPerSet: [15, 12, 12], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'triceps-corda', name: 'Tríceps na corda', sets: 3, repsPerSet: [12, 10, 8], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'triceps-frances', name: 'Tríceps francês', sets: 2, repsPerSet: [12, 10], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'rosca-scott', name: 'Rosca Scott', sets: 2, repsPerSet: [10, 8], rir: '1–2', rest: { min: 60, max: 90 } }
+    ]
+  },
+
+  friday: {
+    dayLabel: 'SEXTA',
+    title: 'Lower C',
+    focus: 'Glúteos + posteriores',
+    warmup: GLUTE_ACTIVATION,
+    exercises: [
+      { id: 'bulgaro', name: 'Agachamento búlgaro', sets: 3, repsPerSet: [12, 10, 8], perSide: true, rir: '1–2', rest: { min: 90, max: 120 }, sideRest: 45, note: 'Estabilidade e amplitude adequada.' },
+      { id: 'hip-thrust-moderado', name: 'Hip thrust com carga moderada', sets: 3, repsPerSet: [12, 10, 8], rir: '1–2', rest: { min: 90, max: 120 }, note: 'Não precisa usar a mesma carga do hip thrust de segunda.' },
+      { id: 'coice-cabo', name: 'Coice de glúteo no cabo', sets: 3, repsPerSet: [15, 12, 12], perSide: true, rir: '1–2', rest: { min: 60, max: 90 }, sideRest: 45 },
+      { id: 'step-up', name: 'Step-up (subida no banco)', sets: 2, repsPerSet: [12, 10], perSide: true, rir: '1–2', rest: { min: 90, max: 90 }, sideRest: 45, note: 'Priorize controle e equilíbrio.' },
+      { id: 'flexora-sentada', name: 'Mesa flexora', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 90, max: 120 } },
+      { id: 'abdutora', name: 'Cadeira abdutora', sets: 2, repsPerSet: [20, 15], rir: '1–2', rest: { min: 60, max: 90 } },
+      { id: 'panturrilha-em-pe', name: 'Panturrilha em pé', sets: 3, repsPerSet: [15, 12, 10], rir: '1–2', rest: { min: 60, max: 90 } }
+    ]
+  }
+};
+
+</script>
+  <script>
+/* ==========================================================
+   Sistema de Treino — lógica da interface
+   Depende de workouts.js (WORKOUTS, WEEK_ORDER)
+   ========================================================== */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'sistemaTreino:v1';
+  const REST_MODE = 'max'; // faixa de descanso: 'max' usa o maior valor, 'min' o menor
+
+  /* ---------- Utilitários ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const pad = (n) => String(n).padStart(2, '0');
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const fmtClock = (ms) => {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    return `${pad(Math.floor(t / 3600))}:${pad(Math.floor((t % 3600) / 60))}:${pad(t % 60)}`;
+  };
+  const fmtMS = (ms) => {
+    const t = Math.max(0, Math.ceil(ms / 1000));
+    return `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+  };
+  const fmtDuration = (ms) => {
+    const m = Math.max(1, Math.round(ms / 60000));
+    return m >= 60 ? `${Math.floor(m / 60)}h ${pad(m % 60)}min` : `${m} min`;
+  };
+  const fmtTime = (ts) => new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const fmtRest = ({ min, max }) => {
+    const one = (v) => (v >= 120 && v % 60 === 0 ? `${v / 60} min` : `${v}s`);
+    if (min === max) return one(min);
+    if (min >= 120 && min % 60 === 0 && max % 60 === 0) return `${min / 60}–${max / 60} min`;
+    return `${min}–${max}s`;
+  };
+  // Reps exibidas: pirâmide "12 / 10 / 8 / 6" ou faixa "6–10"
+  const repsText = (ex) => (ex.repsPerSet ? ex.repsPerSet.join(' / ') : ex.reps);
+  // Meta de uma série específica
+  const targetOf = (ex, n) => (ex.repsPerSet ? String(ex.repsPerSet[n]) : ex.reps);
+  const restSeconds = (r) => (REST_MODE === 'min' ? r.min : r.max);
+  const fmtLoad = (v) => String(v).replace('.', ',');
+  const fmtNum = (x) => String(Number(x.toFixed(2))).replace('.', ',');
+  const fmtDay = (ts) => new Date(ts).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const rirLabel = (v) => (String(v) === '4' ? '4+' : String(v));
+  const nums = (txt) => (String(txt).match(/\d+/g) || []).map(Number);
+  const topOf = (txt) => { const n = nums(txt); return n.length ? n[n.length - 1] : 0; };
+  const lowOf = (txt) => { const n = nums(txt); return n.length ? n[0] : 0; };
+
+  /* ---------- Estado persistente ---------- */
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        return { sessions: d.sessions || {}, history: d.history || [], rest: d.rest || null };
+      }
+    } catch (e) { /* ignora dados corrompidos */ }
+    return { sessions: {}, history: [], rest: null };
+  }
+  let state = loadState();
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* storage indisponível */ }
+  };
+
+  // sessions[dia] = { startedAt, finishedAt, current, screen: 'list'|'exercise',
+  //                   sets: [[{load, reps, rir, done}]], warm: { [idExercicio]: [{load, reps, done}] } }
+  // rest         = cronômetro de descanso em andamento (ou null)
+  // history[]     = cópia de cada treino finalizado (base para histórico futuro)
+
+  function startOfWeek() {
+    const d = new Date();
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); // segunda-feira
+    return x.getTime();
+  }
+  // Treinos de semanas anteriores saem da tela para a nova semana começar limpa
+  function cleanStale() {
+    const ws = startOfWeek();
+    let changed = false;
+    Object.keys(state.sessions).forEach((k) => {
+      const s = state.sessions[k];
+      if (!WORKOUTS[k] || s.startedAt < ws) {
+        // treino da semana passada que não foi finalizado: guarda o que foi registrado no histórico
+        if (WORKOUTS[k] && !s.finishedAt && doneSets(s) > 0) state.history.push(sessionToHistory(k, s, true));
+        delete state.sessions[k];
+        changed = true;
+      }
+    });
+    if (changed) save();
+  }
+
+  // Sessões salvas antes de uma atualização da ficha são adaptadas (por id do exercício),
+  // preservando cargas e repetições já registradas.
+  const LEGACY_IDS = {
+    wednesday: ['agachamento-barra', 'leg-press-45', 'extensora', 'passada-andando', 'abdutora', 'panturrilha-sentada']
+  };
+  function migrateSessions() {
+    let changed = false;
+    Object.keys(state.sessions).forEach((key) => {
+      const w = WORKOUTS[key];
+      const s = state.sessions[key];
+      if (!w) return;
+      const newIds = w.exercises.map((e) => e.id);
+      const oldIds = s.ids || LEGACY_IDS[key] || newIds;
+      const same = oldIds.length === newIds.length
+        && oldIds.every((id, i) => id === newIds[i])
+        && s.sets.length === newIds.length
+        && s.sets.every((x, i) => x.length === w.exercises[i].sets);
+      if (same) {
+        if (!s.ids) { s.ids = newIds; changed = true; }
+        return;
+      }
+      const oldCurrent = oldIds[s.current];
+      s.sets = w.exercises.map((ex) => {
+        const k = oldIds.indexOf(ex.id);
+        const old = k >= 0 ? (s.sets[k] || []) : [];
+        return Array.from({ length: ex.sets }, (_, n) => old[n] || { load: '', reps: '', done: false });
+      });
+      const ci = newIds.indexOf(oldCurrent);
+      s.current = ci >= 0 ? ci : 0;
+      s.ids = newIds;
+      changed = true;
+    });
+    if (changed) save();
+  }
+
+  function newSession(key) {
+    return {
+      ids: WORKOUTS[key].exercises.map((e) => e.id),
+      startedAt: Date.now(),
+      finishedAt: null,
+      current: 0,
+      screen: 'list',
+      warm: {},
+      skipped: {},
+      sets: WORKOUTS[key].exercises.map((ex) => Array.from({ length: ex.sets }, () => ({ load: '', reps: '', rir: '', done: false })))
+    };
+  }
+
+  /* ---------- Histórico, comparação e sugestão de progressão ---------- */
+  function sessionToHistory(key, s, partial) {
+    return {
+      workout: key,
+      startedAt: s.startedAt,
+      finishedAt: partial ? null : s.finishedAt,
+      partial: !!partial,
+      exercises: WORKOUTS[key].exercises.map((ex, i) => ({
+        id: ex.id,
+        name: ex.name,
+        sets: (s.sets[i] || []).map((x) => ({ ...x })),
+        warm: ((s.warm && s.warm[ex.id]) || []).filter((x) => x.done).map((x) => ({ ...x }))
+      }))
+    };
+  }
+
+  // Sessões anteriores do mesmo exercício no mesmo treino, da mais recente para a mais antiga
+  function historyFor(key, exId, beforeTs) {
+    return state.history
+      .filter((h) => h.workout === key && h.startedAt < beforeTs)
+      .map((h) => {
+        const e = (h.exercises || []).find((x) => x.id === exId);
+        return e && e.sets.some((x) => x.done) ? { at: h.finishedAt || h.startedAt, sets: e.sets } : null;
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.at - a.at);
+  }
+
+  function setSummary(ex, x) {
+    const base = x.load ? `${ex.assisted ? 'assistência ' : ''}${fmtLoad(x.load)} kg × ${x.reps}` : `${x.reps} reps`;
+    return x.rir !== undefined && x.rir !== '' ? `${base} (RIR ${rirLabel(x.rir)})` : base;
+  }
+
+  // Diferença da série atual para a mesma série da última sessão
+  function deltaText(ex, cur, prev) {
+    if (!prev) return '';
+    const parts = [];
+    const cl = parseFloat(cur.load), pl = parseFloat(prev.load);
+    if (!isNaN(cl) && !isNaN(pl) && cl !== pl) {
+      const d = cl - pl;
+      parts.push(ex.assisted
+        ? `assistência ${d < 0 ? '−' : '+'}${fmtNum(Math.abs(d))} kg`
+        : `${d > 0 ? '+' : '−'}${fmtNum(Math.abs(d))} kg`);
+    }
+    const cr = parseInt(cur.reps, 10), pr = parseInt(prev.reps, 10);
+    if (!isNaN(cr) && !isNaN(pr) && cr !== pr) {
+      const d = cr - pr;
+      parts.push(`${d > 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'rep' : 'reps'}`);
+    }
+    return parts.length ? `${parts.join(' · ')} vs. última` : '';
+  }
+
+  // Sugestão (nunca automática) baseada na última sessão. Só avalia o que foi registrado.
+  function suggest(ex, prev) {
+    if (prev.length !== ex.sets) return null; // a ficha mudou: não compara
+    const metaOf = (n) => (ex.repsPerSet ? ex.repsPerSet[n] : topOf(ex.reps));
+    const allMet = prev.every((x, n) => x.done && parseInt(x.reps, 10) >= metaOf(n));
+    const rirKnown = prev.every((x) => x.rir !== undefined && x.rir !== '');
+    const anyFailure = prev.some((x) => x.rir === '0');
+    const what = ex.assisted ? 'a assistência' : 'a carga';
+    if (!allMet) return { kind: 'hold', text: `Mantenha ${what} e busque bater as metas de reps em todas as séries.` };
+    if (!rirKnown) return { kind: 'norir', text: 'Você bateu as metas, mas faltou registrar o RIR em alguma série. Sem ele não dá para avaliar a progressão.' };
+    if (anyFailure) return { kind: 'hold', text: `Houve série na falha (RIR 0). Mantenha ${what}: falha não conta como critério de progressão.` };
+    if (ex.assisted) return { kind: 'up', text: 'Você bateu todas as metas sem chegar à falha. Se a execução foi boa, tente reduzir a assistência hoje.' };
+    if (!ex.repsPerSet) return { kind: 'up', text: `Você bateu o topo da faixa (${topOf(ex.reps)} reps) sem chegar à falha. Se a técnica estava boa, aumente a carga hoje e recomece perto de ${lowOf(ex.reps)} reps.` };
+    return { kind: 'up', text: 'Você bateu todas as metas sem chegar à falha. Se a técnica estava boa, tente aumentar a carga hoje.' };
+  }
+  // Exercício pulado: sai da contagem (séries pendentes, progresso e confirmações)
+  const isSkipped = (s, i) => !!(s.skipped && s.ids && s.skipped[s.ids[i]]);
+  const skippedCount = (s) => s.sets.filter((_, i) => isSkipped(s, i)).length;
+  const isExDone = (s, i) => !isSkipped(s, i) && s.sets[i].every((x) => x.done);
+  const totalSets = (s) => s.sets.reduce((a, x, i) => a + (isSkipped(s, i) ? x.filter((y) => y.done).length : x.length), 0);
+  const doneSets = (s) => s.sets.reduce((a, x) => a + x.filter((y) => y.done).length, 0);
+  const doneExercises = (s) => s.sets.filter((_, i) => isExDone(s, i)).length;
+  const activeExercises = (s) => s.sets.length - skippedCount(s);
+
+  function todayKey() {
+    return { 1: 'monday', 2: 'tuesday', 3: 'wednesday', 4: 'thursday', 5: 'friday' }[new Date().getDay()] || null;
+  }
+
+  /* ---------- Som e vibração ---------- */
+  let audioCtx = null;
+  function unlockAudio() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { /* sem áudio */ }
+  }
+  document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+  function beep() {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (!audioCtx) return;
+    [0, 0.28, 0.56].forEach((t) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      const at = audioCtx.currentTime + t;
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(0.35, at + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(at);
+      o.stop(at + 0.25);
+    });
+  }
+
+  /* ---------- Confirmação (modal simples) ---------- */
+  function askConfirm(message, okLabel = 'Confirmar', cancelLabel = 'Voltar') {
+    return new Promise((resolve) => {
+      const ov = document.createElement('div');
+      ov.className = 'modal';
+      ov.innerHTML = `
+        <div class="modal-card" role="dialog" aria-modal="true">
+          <p>${esc(message)}</p>
+          <div class="modal-actions">
+            <button class="btn ghost" data-v="0">${esc(cancelLabel)}</button>
+            <button class="btn primary" data-v="1">${esc(okLabel)}</button>
+          </div>
+        </div>`;
+      ov.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b || e.target === ov) { ov.remove(); resolve(b ? b.dataset.v === '1' : false); }
+      });
+      document.body.appendChild(ov);
+    });
+  }
+
+  /* ---------- Cronômetro de descanso (em memória) ---------- */
+  const rest = { active: false, key: null, kind: 'set', total: 0, remainingMs: 0, endAt: 0, running: false, finished: false };
+
+  // O descanso também fica no localStorage para sobreviver a um recarregamento
+  function persistRest() {
+    state.rest = rest.active
+      ? { key: rest.key, kind: rest.kind, total: rest.total, remainingMs: rest.remainingMs, endAt: rest.endAt, running: rest.running, finished: rest.finished }
+      : null;
+    save();
+  }
+  function restoreRest() {
+    const r = state.rest;
+    const s = r && state.sessions[r.key];
+    if (!r || !s || s.finishedAt) { state.rest = null; return; }
+    rest.active = true;
+    rest.key = r.key;
+    rest.kind = r.kind || 'set';
+    rest.total = r.total;
+    rest.endAt = r.endAt;
+    rest.running = !!r.running;
+    rest.finished = !!r.finished;
+    rest.remainingMs = rest.running ? Math.max(0, r.endAt - Date.now()) : r.remainingMs;
+    if (rest.running && rest.remainingMs === 0) { rest.running = false; rest.finished = true; }
+  }
+
+  function resetRest() {
+    rest.active = false; rest.running = false; rest.finished = false;
+    rest.key = null; rest.kind = 'set'; rest.total = 0; rest.remainingMs = 0; rest.endAt = 0;
+    persistRest();
+  }
+  function startRest(seconds, kind = 'set') {
+    rest.active = true;
+    rest.key = view.key;
+    rest.kind = kind;
+    rest.finished = false;
+    rest.total = seconds * 1000;
+    rest.remainingMs = rest.total;
+    rest.endAt = Date.now() + rest.total;
+    rest.running = true;
+    persistRest();
+    renderRest();
+  }
+  function restToggle() {
+    if (!rest.active || rest.finished) return;
+    if (rest.running) {
+      rest.remainingMs = Math.max(0, rest.endAt - Date.now());
+      rest.running = false;
+    } else {
+      rest.endAt = Date.now() + rest.remainingMs;
+      rest.running = true;
+    }
+    persistRest();
+    renderRest();
+  }
+  function restZero() {
+    if (!rest.active) return;
+    rest.finished = false;
+    rest.running = false;
+    rest.remainingMs = rest.total;
+    persistRest();
+    renderRest();
+  }
+  function restSkip() {
+    resetRest();
+    renderRest();
+  }
+
+  function renderRest() {
+    const el = $('#restBar');
+    if (!((view.name === 'exercise' || view.name === 'list') && rest.active && rest.key === view.key)) {
+      el.innerHTML = '';
+      syncDock();
+      return;
+    }
+    const fin = rest.finished;
+    el.innerHTML = `
+      <div class="rest ${fin ? 'done' : ''}">
+        <div class="rest-top">
+          <span class="rest-label">${rest.kind === 'side' ? (fin ? 'Pode trocar de lado ✓' : 'Descanso entre lados') : (fin ? 'Descanso concluído ✓' : 'Descanso')}</span>
+          <span class="rest-time" id="restTime">${fmtMS(rest.remainingMs)}</span>
+        </div>
+        <div class="rest-track"><i id="restFill"></i></div>
+        <div class="rest-actions">
+          ${fin
+            ? `<button class="btn" data-act="rest-skip">${rest.kind === 'side' ? 'Fazer 2º lado' : 'Próxima série'}</button>`
+            : `<button class="btn main" data-act="rest-toggle">${rest.running ? 'PAUSAR' : 'CONTINUAR'}</button>
+               <button class="btn" data-act="rest-zero">ZERAR</button>
+               <button class="btn" data-act="rest-skip">PULAR</button>`}
+        </div>
+      </div>`;
+    updateRestDisplay();
+    syncDock();
+  }
+
+  function updateRestDisplay() {
+    const t = $('#restTime');
+    const f = $('#restFill');
+    if (!t || !f) return;
+    t.textContent = fmtMS(rest.remainingMs);
+    const pct = rest.total ? (1 - rest.remainingMs / rest.total) * 100 : 0;
+    f.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+  }
+
+  /* ---------- Relógio (1 tick para tudo) ---------- */
+  function tick() {
+    // cronômetro geral
+    const clock = $('#clock');
+    if (clock && view.key) {
+      const s = state.sessions[view.key];
+      if (s && !s.finishedAt) clock.textContent = fmtClock(Date.now() - s.startedAt);
+    }
+    // descanso
+    if (rest.active && rest.running) {
+      rest.remainingMs = Math.max(0, rest.endAt - Date.now());
+      if (rest.remainingMs === 0) {
+        rest.running = false;
+        rest.finished = true;
+        beep();
+        persistRest();
+        renderRest();
+        return;
+      }
+      updateRestDisplay();
+    }
+  }
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', tick);
+
+  /* ---------- Rodapé fixo ---------- */
+  const dock = $('#dock');
+  function syncDock() {
+    const has = $('#restBar').innerHTML.trim() || $('#navBar').innerHTML.trim();
+    dock.hidden = !has;
+    document.documentElement.style.setProperty('--dock-h', has ? `${dock.offsetHeight}px` : '0px');
+  }
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--dock-h', dock.hidden ? '0px' : `${dock.offsetHeight}px`);
+    }).observe(dock);
+  }
+
+  /* ---------- Roteamento por hash ---------- */
+  let view = { name: 'home', key: null };
+  const $app = $('#app');
+
+  function route() {
+    cleanStale();
+    const m = /^#treino-([a-z]+)$/.exec(location.hash);
+    if (m && WORKOUTS[m[1]]) renderWorkout(m[1]);
+    else renderHome();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+
+  function rerender() {
+    const y = window.scrollY;
+    if (view.name === 'home') renderHome();
+    else renderWorkout(view.key);
+    window.scrollTo(0, y);
+  }
+
+  /* ---------- Tela: início ---------- */
+  function renderHome() {
+    view = { name: 'home', key: null };
+    $('#navBar').innerHTML = '';
+    renderRest();
+
+    const today = todayKey();
+    const current = today || WEEK_ORDER[0];
+    const dateStr = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    const cards = WEEK_ORDER.map((key) => {
+      const w = WORKOUTS[key];
+      const s = state.sessions[key];
+      const done = s ? doneExercises(s) : 0;
+      const isCur = key === current;
+      const tags = [
+        isCur ? `<span class="tag cur">${today ? 'Treino de hoje' : 'Próximo treino'}</span>` : '',
+        s && s.finishedAt ? '<span class="tag ok">Concluído ✓</span>' : '',
+        s && !s.finishedAt ? '<span class="tag live">Em andamento</span>' : ''
+      ].join('');
+      return `
+        <a class="day-card ${isCur ? 'is-current' : ''}" href="#treino-${key}">
+          <div>
+            <div class="day-top"><span class="day-name">${w.dayLabel}</span>${tags}</div>
+            <div class="day-title">${esc(w.title)}</div>
+            <div class="day-focus">${esc(w.focus)}</div>
+            ${w.muayThai ? `<span class="muay">🥊 Muay Thai às ${esc(w.muayThai)}</span>` : ''}
+          </div>
+          <div class="day-count">
+            <div class="num"><b>${done}</b><span>/${s ? activeExercises(s) : w.exercises.length}</span></div>
+            <small>exercícios</small>
+          </div>
+        </a>`;
+    }).join('');
+
+    $app.innerHTML = `
+      <header class="home-head">
+        <div class="home-date">${esc(dateStr)}</div>
+        <h1 class="home-title">MEU TREINO</h1>
+      </header>
+      <section class="day-list">${cards}</section>`;
+  }
+
+  /* ---------- Tela: treino (decide qual sub-tela) ---------- */
+  function renderWorkout(key) {
+    const s = state.sessions[key];
+    if (!s) renderOverview(key);
+    else if (s.finishedAt) renderSummary(key);
+    else if (s.screen === 'list') renderList(key);
+    else renderExercise(key);
+  }
+
+  const topbarHTML = (w, withClock, s) => `
+    <div class="topbar">
+      <a class="back" href="#inicio" aria-label="Voltar ao início">‹</a>
+      <div class="topbar-title">${w.dayLabel} · ${esc(w.title)}</div>
+      ${withClock ? `<div class="clock"><small>Tempo de treino</small><b id="clock">${fmtClock(Date.now() - s.startedAt)}</b></div>` : ''}
+    </div>`;
+
+  /* ---------- Tela: antes de iniciar ---------- */
+  function renderOverview(key) {
+    view = { name: 'overview', key };
+    const w = WORKOUTS[key];
+    $('#navBar').innerHTML = '';
+    renderRest();
+
+    const list = w.exercises.map((ex, i) => `
+      <li>
+        <span class="n">${i + 1}</span>
+        <div>
+          <div class="t">${esc(ex.name)}</div>
+          <div class="m">${ex.sets} × ${repsText(ex)}${ex.perSide ? ' por lado' : ''} · RIR ${esc(ex.rir)} · ${fmtRest(ex.rest)}</div>
+        </div>
+      </li>`).join('');
+
+    $app.innerHTML = `
+      ${topbarHTML(w, false)}
+      <header class="w-head">
+        <span class="kicker">${w.dayLabel}</span>
+        <h1>${esc(w.title)}</h1>
+        <p>${esc(w.focus)}</p>
+      </header>
+      ${w.muayThai ? `<div class="notice"><b>🥊 Muay Thai às ${esc(w.muayThai)}</b>${w.note ? esc(w.note) : ''}</div>` : ''}
+      ${w.warmup ? `<div class="notice"><b>Antes do treino</b>${esc(w.warmup)}</div>` : ''}
+      <ol class="ex-list" style="list-style:none">${list}</ol>
+      <button class="btn primary block" data-act="start">Iniciar treino</button>`;
+  }
+
+  /* ---------- Tela: lista de exercícios (durante o treino) ---------- */
+  function renderList(key) {
+    view = { name: 'list', key };
+    const w = WORKOUTS[key];
+    const s = state.sessions[key];
+    const total = totalSets(s);
+    const done = doneSets(s);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+
+    const items = w.exercises.map((ex, i) => {
+      const c = s.sets[i].filter((x) => x.done).length;
+      const st = isSkipped(s, i) ? 'skipped' : c === ex.sets ? 'done' : c > 0 ? 'progress' : 'todo';
+      const icon = { done: '✓', progress: '●', todo: '○', skipped: '–' }[st];
+      const label = { done: 'Concluído', progress: `Em andamento · ${c}/${ex.sets} séries`, todo: 'Não iniciado', skipped: c ? `Pulado · ${c}/${ex.sets} séries feitas` : 'Pulado' }[st];
+      return `
+        <li>
+          <button class="ex-item ${st}" data-act="open" data-ex="${i}">
+            <span class="ex-ico">${icon}</span>
+            <span class="ex-body">
+              <span class="ex-t">${i + 1}. ${esc(ex.name)}</span>
+              <span class="ex-m">${ex.sets} × ${repsText(ex)}${ex.perSide ? ' por lado' : ''} · ${label}</span>
+            </span>
+          </button>
+        </li>`;
+    }).join('');
+
+    $app.innerHTML = `
+      ${topbarHTML(w, true, s)}
+      <header class="w-head">
+        <span class="kicker">${w.dayLabel}</span>
+        <h1>${esc(w.title)}</h1>
+        <p>${esc(w.focus)}</p>
+      </header>
+      <section class="progress" style="margin-top:18px">
+        <div class="progress-row"><span>Progresso</span><b>${doneExercises(s)}/${activeExercises(s)} exercícios concluídos${skippedCount(s) ? ` · ${skippedCount(s)} ${skippedCount(s) === 1 ? 'pulado' : 'pulados'}` : ''}</b></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="progress-row" style="margin:6px 0 0"><span>${done}/${total} séries · ${pct}%</span></div>
+      </section>
+      <ul class="ex-items">${items}</ul>
+      <div class="finish-wrap">
+        <button class="btn ghost block" data-act="finish">Finalizar treino</button>
+        <button class="link-btn" data-act="restart">Reiniciar treino</button>
+      </div>`;
+
+    $('#navBar').innerHTML = '';
+    renderRest();
+  }
+
+  /* ---------- Tela: exercício ---------- */
+  // Séries de aquecimento: não entram na contagem de séries efetivas nem no progresso
+  function warmHTML(ex, s) {
+    const list = (s.warm && s.warm[ex.id]) || [];
+    const rows = list.map((x, m) => x.done
+      ? `<div class="warm-done"><span>Aquecimento ${m + 1} — ${esc(x.load ? `${fmtLoad(x.load)} kg × ${x.reps}` : `${x.reps} reps`)}</span>
+           <button class="link-btn" data-act="warm-undo" data-widx="${m}">Editar</button></div>`
+      : `<div class="warm-row">
+           <span class="warm-n">Aq. ${m + 1}</span>
+           <input id="wl${m}" data-wfield="load" data-widx="${m}" type="text" inputmode="decimal" autocomplete="off" placeholder="kg" aria-label="Carga do aquecimento ${m + 1}" value="${esc(x.load)}">
+           <input id="wr${m}" data-wfield="reps" data-widx="${m}" type="text" inputmode="numeric" autocomplete="off" placeholder="reps" aria-label="Repetições do aquecimento ${m + 1}" value="${esc(x.reps)}">
+           <button class="btn soft" data-act="warm-done" data-widx="${m}" aria-label="Concluir aquecimento ${m + 1}">✓</button>
+           <button class="btn ghost" data-act="warm-del" data-widx="${m}" aria-label="Remover aquecimento ${m + 1}">×</button>
+         </div>`).join('');
+    return `<section class="warm">
+      <div class="warm-h">Aquecimento <small>não conta nas séries efetivas</small></div>
+      ${rows}
+      <button class="btn soft block" data-act="warm-add">＋ Série de aquecimento</button>
+    </section>`;
+  }
+
+  function renderExercise(key) {
+    view = { name: 'exercise', key };
+    const w = WORKOUTS[key];
+    const s = state.sessions[key];
+    s.current = Math.min(Math.max(0, s.current), w.exercises.length - 1);
+    const i = s.current;
+    const ex = w.exercises[i];
+    const sets = s.sets[i];
+    const total = totalSets(s);
+    const done = doneSets(s);
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    const isLast = i === w.exercises.length - 1;
+    const skipped = isSkipped(s, i);
+
+    const hist = historyFor(key, ex.id, s.startedAt);
+    const prev = hist.length ? hist[0].sets : null;
+    const sug = prev ? suggest(ex, prev) : null;
+
+    // Séries: concluídas viram uma linha de registro; pendentes mostram os campos
+    const setsHTML = sets.map((st, n) => {
+      if (st.done) {
+        const txt = st.load ? `${ex.assisted ? 'assistência ' : ''}${fmtLoad(st.load)} kg × ${st.reps}` : `${st.reps} reps`;
+        return `
+          <div class="set done">
+            <span class="check">✓</span>
+            <div class="txt"><b>Série ${n + 1}</b> — ${esc(txt)}
+              <div class="sub">${esc([`meta ${targetOf(ex, n)}`, st.rir ? `RIR ${rirLabel(st.rir)}` : '', deltaText(ex, st, prev && prev[n] && prev[n].done ? prev[n] : null)].filter(Boolean).join(' · '))}</div>
+            </div>
+            <button class="link-btn" data-act="undo" data-set="${n}">Editar</button>
+          </div>`;
+      }
+      return `
+        <div class="set" data-set="${n}">
+          <div class="set-title">Série ${n + 1} <small>· meta ${esc(targetOf(ex, n))} reps</small>${ex.perSide ? ` <small>(por lado${ex.sideRest && st.sideDone ? ' · 1º lado feito' : ''})</small>` : ''}</div>
+          ${prev && prev[n] && prev[n].done ? `<div class="set-prev">Última vez: ${esc(setSummary(ex, prev[n]))}</div>` : ''}
+          <div class="set-row">
+            <div class="field"><label for="l${n}">${ex.assisted ? 'Assistência (kg)' : 'Carga (kg)'}</label>
+              <input id="l${n}" data-field="load" data-set="${n}" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(st.load)}"></div>
+            <div class="field"><label for="r${n}">Reps</label>
+              <input id="r${n}" data-field="reps" data-set="${n}" type="text" inputmode="numeric" autocomplete="off" placeholder="${ex.repsPerSet ? ex.repsPerSet[n] : 0}" value="${esc(st.reps)}"></div>
+            ${ex.sideRest && !st.sideDone
+              ? `<button class="btn soft" data-act="side" data-set="${n}">✓ 1º lado</button>`
+              : `<button class="btn primary" data-act="complete" data-set="${n}">${ex.sideRest ? '✓ 2º lado' : '✓ Concluir'}</button>`}
+          </div>
+          <div class="rir-row">
+            <span>RIR real <small>(opcional)</small></span>
+            <div class="rir-btns">${['0', '1', '2', '3', '4'].map((v) => `<button type="button" class="rir-btn${st.rir === v ? ' on' : ''}" data-act="rir" data-set="${n}" data-val="${v}" aria-pressed="${st.rir === v}">${rirLabel(v)}</button>`).join('')}</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    $app.innerHTML = `
+      ${topbarHTML(w, true, s)}
+      <section class="progress">
+        <div class="progress-row"><span>Progresso</span><b>${done}/${total} séries · ${pct}%</b></div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </section>
+
+      ${i === 0 && w.warmup ? `<div class="notice" style="margin:0 0 20px"><b>Antes de começar</b>${esc(w.warmup)}</div>` : ''}
+      ${w.note ? `<div class="notice" style="margin:0 0 20px">${esc(w.note)}</div>` : ''}
+
+      <div class="ex-count">Exercício ${i + 1} de ${w.exercises.length}${skipped ? ' · pulado' : ''}</div>
+      <h2 class="ex-name">${esc(ex.name)}</h2>
+      <div class="chips">
+        <span class="chip">${ex.sets} × ${repsText(ex)}${ex.perSide ? ' por lado' : ''}</span>
+        <span class="chip rir">RIR ${esc(ex.rir)}</span>
+        <span class="chip">Descanso ${fmtRest(ex.rest)}</span>
+        ${ex.sideRest ? `<span class="chip">Entre lados ${ex.sideRest}s</span>` : ''}
+      </div>
+
+      ${ex.note ? `<div class="ex-note">${esc(ex.note)}</div>` : ''}
+
+      ${prev ? `<div class="prev"><div class="prev-h">Última sessão · ${fmtDay(hist[0].at)}</div>
+        <div class="sug ${sug ? sug.kind : 'none'}">${esc(sug ? sug.text : 'O número de séries mudou desde então. Use os valores só como referência.')}</div></div>` : ''}
+
+      ${skipped ? `<div class="skip-box"><b>Exercício pulado</b><span>Ele não entra na contagem deste treino.</span><button class="btn soft block" data-act="unskip">Retomar exercício</button></div>` : `
+      ${ex.allowWarmup ? warmHTML(ex, s) : ''}
+
+      <div class="sets">${setsHTML}</div>
+      <div class="skip-wrap"><button class="link-btn" data-act="skip">Pular este exercício</button></div>`}
+
+      ${hist.length ? `<details class="hist"><summary>Sessões anteriores (${hist.length})</summary>${hist.slice(0, 5).map((h) => `<div class="hist-row"><b>${fmtDay(h.at)}</b> ${esc(h.sets.filter((x) => x.done).map((x) => setSummary(ex, x)).join(' | '))}</div>`).join('')}</details>` : ''}
+
+      <div class="finish-wrap">
+        <button class="btn ghost block" data-act="finish" style="margin-top:8px">Finalizar treino</button>
+        <button class="link-btn" data-act="restart">Reiniciar treino</button>
+      </div>`;
+
+    $('#navBar').innerHTML = `
+      <div class="nav">
+        <button class="btn ghost" data-act="prev" ${i === 0 ? 'disabled' : ''}>‹ Anterior</button>
+        <button class="btn soft" data-act="list">← Lista de exercícios</button>
+        ${isLast
+          ? `<button class="btn primary" data-act="finish">Finalizar treino</button>`
+          : `<button class="btn primary" data-act="next">Próximo exercício →</button>`}
+      </div>`;
+    renderRest();
+  }
+
+  /* ---------- Tela: resumo ---------- */
+  function renderSummary(key) {
+    view = { name: 'summary', key };
+    const w = WORKOUTS[key];
+    const s = state.sessions[key];
+    resetRest();
+    $('#restBar').innerHTML = '';
+    $('#navBar').innerHTML = '';
+    syncDock();
+
+    $app.innerHTML = `
+      ${topbarHTML(w, false)}
+      <header class="done-head">
+        <h1>TREINO CONCLUÍDO! 🎉</h1>
+        <p>${w.dayLabel} · ${esc(w.title)}</p>
+      </header>
+      <section class="stats">
+        <div class="stat"><small>Exercícios concluídos</small><b>${doneExercises(s)}/${activeExercises(s)}</b></div>
+        ${skippedCount(s) ? `<div class="stat"><small>Exercícios pulados</small><b>${skippedCount(s)}</b></div>` : ''}
+        <div class="stat"><small>Séries realizadas</small><b>${doneSets(s)}/${totalSets(s)}</b></div>
+        <div class="stat wide"><small>Duração aproximada</small><b>${fmtDuration(s.finishedAt - s.startedAt)}</b></div>
+        <div class="stat"><small>Início</small><b>${fmtTime(s.startedAt)}</b></div>
+        <div class="stat"><small>Término</small><b>${fmtTime(s.finishedAt)}</b></div>
+        <div class="stat wide"><small>Data</small><b>${new Date(s.startedAt).toLocaleDateString('pt-BR')}</b></div>
+      </section>
+      <div class="actions">
+        <a class="btn primary block" href="#inicio">Voltar ao início</a>
+        <button class="btn ghost block" data-act="restart">Refazer treino</button>
+      </div>`;
+  }
+
+  /* ---------- Ações ---------- */
+  function startWorkout() {
+    unlockAudio();
+    state.sessions[view.key] = newSession(view.key);
+    resetRest();
+    save();
+    renderWorkout(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  function completeSet(n) {
+    unlockAudio();
+    const key = view.key;
+    const s = state.sessions[key];
+    const ex = WORKOUTS[key].exercises[s.current];
+    const row = $(`.set[data-set="${n}"]`);
+    const loadIn = $('[data-field="load"]', row);
+    const repsIn = $('[data-field="reps"]', row);
+
+    const reps = parseInt(repsIn.value, 10);
+    if (!reps || reps < 1) {
+      repsIn.classList.add('error');
+      repsIn.focus();
+      return;
+    }
+    const load = loadIn.value.trim().replace(',', '.');
+    const set = s.sets[s.current][n];
+    set.load = load;
+    set.reps = String(reps);
+    set.done = true;
+
+    // Adianta a próxima série do mesmo exercício com os mesmos números
+    const next = s.sets[s.current].find((x) => !x.done);
+    if (next && !next.load && !next.reps) { next.load = set.load; if (!ex.repsPerSet) next.reps = set.reps; }
+
+    save();
+
+    const isVeryLast = s.current === s.sets.length - 1 && s.sets[s.current].every((x) => x.done);
+    if (isVeryLast) resetRest(); else startRest(restSeconds(ex.rest));
+    rerender();
+  }
+
+  // RIR real da série (opcional): toca para marcar, toca de novo para limpar
+  function setRir(el) {
+    const s = state.sessions[view.key];
+    const set = s.sets[s.current][Number(el.dataset.set)];
+    set.rir = set.rir === el.dataset.val ? '' : el.dataset.val;
+    save();
+    el.parentElement.querySelectorAll('.rir-btn').forEach((b) => {
+      const on = b.dataset.val === set.rir;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  function warmList() {
+    const s = state.sessions[view.key];
+    const ex = WORKOUTS[view.key].exercises[s.current];
+    s.warm = s.warm || {};
+    s.warm[ex.id] = s.warm[ex.id] || [];
+    return s.warm[ex.id];
+  }
+  function warmAdd() { warmList().push({ load: '', reps: '', done: false }); save(); rerender(); }
+  function warmDone(el) {
+    const m = Number(el.dataset.widx);
+    const x = warmList()[m];
+    const reps = parseInt(x.reps, 10);
+    if (!reps || reps < 1) {
+      const inp = $(`#wr${m}`);
+      inp.classList.add('error');
+      inp.focus();
+      return;
+    }
+    x.reps = String(reps);
+    x.done = true;
+    save();
+    rerender();
+  }
+  function warmUndo(el) { warmList()[Number(el.dataset.widx)].done = false; save(); rerender(); }
+  function warmDel(el) { warmList().splice(Number(el.dataset.widx), 1); save(); rerender(); }
+
+  // 1º lado de um exercício unilateral concluído: inicia o descanso curto entre os lados
+  function sideDone(n) {
+    unlockAudio();
+    const s = state.sessions[view.key];
+    const ex = WORKOUTS[view.key].exercises[s.current];
+    s.sets[s.current][n].sideDone = true;
+    save();
+    startRest(ex.sideRest, 'side');
+    rerender();
+  }
+
+  function undoSet(n) {
+    const s = state.sessions[view.key];
+    s.sets[s.current][n].done = false;
+    s.sets[s.current][n].sideDone = false;
+    save();
+    rerender();
+  }
+
+  async function goNext() {
+    const s = state.sessions[view.key];
+    if (!isSkipped(s, s.current) && s.sets[s.current].some((x) => !x.done)) {
+      const ok = await askConfirm('Você ainda possui séries não concluídas. Deseja realmente avançar?', 'Avançar');
+      if (!ok) return;
+    }
+    s.current += 1;
+    save();
+    renderExercise(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  async function skipExercise() {
+    const s = state.sessions[view.key];
+    const w = WORKOUTS[view.key];
+    const ok = await askConfirm('Pular este exercício? Ele não entra na contagem do treino (você pode retomar depois).', 'Pular');
+    if (!ok) return;
+    s.skipped = s.skipped || {};
+    s.skipped[w.exercises[s.current].id] = true;
+    resetRest();
+    if (s.current < w.exercises.length - 1) { s.current += 1; save(); renderExercise(view.key); }
+    else { s.screen = 'list'; save(); renderList(view.key); }
+    window.scrollTo(0, 0);
+  }
+
+  function unskipExercise() {
+    const s = state.sessions[view.key];
+    const w = WORKOUTS[view.key];
+    if (s.skipped) delete s.skipped[w.exercises[s.current].id];
+    save();
+    rerender();
+  }
+
+  function goList() {
+    const s = state.sessions[view.key];
+    s.screen = 'list';
+    save();
+    renderList(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  function openExercise(el) {
+    const s = state.sessions[view.key];
+    s.current = Number(el.dataset.ex);
+    s.screen = 'exercise';
+    save();
+    renderExercise(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  function goPrev() {
+    const s = state.sessions[view.key];
+    if (s.current === 0) return;
+    s.current -= 1;
+    save();
+    renderExercise(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  async function finishWorkout() {
+    const key = view.key;
+    const s = state.sessions[key];
+    const pending = totalSets(s) - doneSets(s);
+    const msg = pending
+      ? `Ainda há ${pending} ${pending === 1 ? 'série' : 'séries'} sem concluir. Finalizar mesmo assim?`
+      : 'Finalizar o treino agora?';
+    if (!(await askConfirm(msg, 'Finalizar'))) return;
+
+    s.finishedAt = Date.now();
+    state.history.push(sessionToHistory(key, s, false));
+    resetRest();
+    save();
+    renderSummary(key);
+    window.scrollTo(0, 0);
+  }
+
+  async function restartWorkout() {
+    const ok = await askConfirm('Reiniciar este treino? Os registros desta sessão serão apagados.', 'Reiniciar');
+    if (!ok) return;
+    delete state.sessions[view.key];
+    resetRest();
+    save();
+    renderWorkout(view.key);
+    window.scrollTo(0, 0);
+  }
+
+  const actions = {
+    start: startWorkout,
+    complete: (el) => completeSet(Number(el.dataset.set)),
+    side: (el) => sideDone(Number(el.dataset.set)),
+    rir: setRir,
+    'warm-add': warmAdd,
+    'warm-done': warmDone,
+    'warm-undo': warmUndo,
+    'warm-del': warmDel,
+    undo: (el) => undoSet(Number(el.dataset.set)),
+    next: goNext,
+    skip: skipExercise,
+    unskip: unskipExercise,
+    prev: goPrev,
+    list: goList,
+    open: openExercise,
+    finish: finishWorkout,
+    restart: restartWorkout,
+    'rest-toggle': restToggle,
+    'rest-zero': restZero,
+    'rest-skip': restSkip
+  };
+
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const fn = actions[el.dataset.act];
+    if (fn) fn(el);
+  });
+
+  // Salva carga/reps enquanto digita (sem redesenhar a tela)
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.matches && t.matches('input[data-wfield]')) {
+      if (!state.sessions[view.key]) return;
+      const v = t.dataset.wfield === 'reps' ? t.value.replace(/\D/g, '') : t.value.replace(/[^\d.,]/g, '');
+      t.value = v;
+      t.classList.remove('error');
+      warmList()[Number(t.dataset.widx)][t.dataset.wfield] = v.replace(',', '.');
+      save();
+      return;
+    }
+    if (!t.matches || !t.matches('input[data-field]')) return;
+    const s = state.sessions[view.key];
+    if (!s) return;
+    let v = t.value;
+    if (t.dataset.field === 'reps') { v = v.replace(/\D/g, ''); t.value = v; }
+    else { v = v.replace(/[^\d.,]/g, ''); t.value = v; }
+    t.classList.remove('error');
+    s.sets[s.current][Number(t.dataset.set)][t.dataset.field] = v.replace(',', '.');
+    save();
+  });
+
+  /* ---------- Início ---------- */
+  migrateSessions();
+  cleanStale();
+  restoreRest();
+  route();
+})();
+
+</script>
+</body>
+</html>
